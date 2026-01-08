@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: secrets_db
+    environment:
+      POSTGRES_DB: secrets_db
+      POSTGRES_USER: secretuser
+      POSTGRES_PASSWORD: secretpass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secretuser -d secrets_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - secrets_network
+
+  web:
+    build: .
+    container_name: secrets_web
+    environment:
+      DATABASE_URL: postgresql://secretuser:secretpass@db:5432/secrets_db
+      # SECURITY: Generate with: python -c "import secrets; print(secrets.token_hex(32))"
+      SECRET_KEY: change-this-to-a-random-secret-key-in-production
+      FLASK_ENV: production
+      # Session timeout in seconds (default: 3600 = 1 hour)
+      # SESSION_TIMEOUT: 3600
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - secrets_network
+    restart: unless-stopped
+    command: >
+      sh -c "
+        echo 'Waiting for database...' &&
+        sleep 5 &&
+        echo 'Initializing database...' &&
+        python init_db.py &&
+        echo 'Starting application...' &&
+        python app.py
+      "
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  secrets_network:
+    driver: bridge

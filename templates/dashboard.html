@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Secret Remediation Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Secret Remediation Dashboard</h1>
+        <button class="btn btn-primary" onclick="openUploadModal()">
+            📤 Upload Scan
+        </button>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-total">
+            <div class="stat-value" id="stat-total">-</div>
+            <div class="stat-label">Total Secrets</div>
+        </div>
+        <div class="stat-card stat-new">
+            <div class="stat-value" id="stat-new">-</div>
+            <div class="stat-label">New</div>
+        </div>
+        <div class="stat-card stat-progress">
+            <div class="stat-value" id="stat-progress">-</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card stat-resolved">
+            <div class="stat-value" id="stat-resolved">-</div>
+            <div class="stat-label">Resolved</div>
+        </div>
+        <div class="stat-card stat-verified">
+            <div class="stat-value" id="stat-verified">-</div>
+            <div class="stat-label">Verified</div>
+        </div>
+        <div class="stat-card stat-false">
+            <div class="stat-value" id="stat-false">-</div>
+            <div class="stat-label">False Positives</div>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters">
+        <div class="filter-group">
+            <label for="status-filter">Status:</label>
+            <select id="status-filter" class="form-control" onchange="loadSecrets()">
+                <option value="All">All</option>
+                <option value="New" selected>New</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="False Positive">False Positive</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="repo-filter">Repository:</label>
+            <select id="repo-filter" class="form-control" onchange="loadSecrets()">
+                <option value="">All Repositories</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Secrets Table -->
+    <div class="table-container">
+        <table class="secrets-table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Secret (Masked)</th>
+                    <th>Repositories</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                    <th>Status</th>
+                    <th>Verified</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="secrets-tbody">
+                <tr>
+                    <td colspan="8" class="loading">Loading secrets...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="upload-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Upload TruffleHog Scan</h2>
+            <button class="close-btn" onclick="closeUploadModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Upload a TruffleHog JSONL scan file. The system will automatically process the findings and deduplicate secrets.</p>
+            
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="scan-file">Select JSONL File:</label>
+                    <input type="file" id="scan-file" name="file" accept=".jsonl" class="form-control" required>
+                </div>
+                
+                <div id="upload-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="text-center" id="upload-status">Uploading...</p>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload & Process</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Secret Detail Modal -->
+<div id="detail-modal" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2>Secret Details</h2>
+            <button class="close-btn" onclick="closeDetailModal()">×</button>
+        </div>
+        <div class="modal-body" id="detail-content">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

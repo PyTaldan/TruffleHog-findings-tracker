@@ -1,0 +1,18 @@
+# Checkov Configuration
+# Security scanning configuration for Secret Remediation Tracker
+
+# Skip specific checks with justification
+skip-check:
+  # Development credentials in docker-compose.yml
+  # These are example/development values that MUST be changed in production
+  # See env.example and DEPLOYMENT_CHECKLIST.md for production setup
+  - CKV_SECRET_4  # Basic Auth Credentials in DATABASE_URL (development only)
+  - CKV_SECRET_6  # High Entropy String in SECRET_KEY (development placeholder)
+
+# Framework-specific settings
+framework:
+  - dockerfile
+  - secrets
+
+# Compact output
+compact: true
